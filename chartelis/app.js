@@ -102,71 +102,24 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const editor = document.querySelector("#editor-window");
-const status = document.querySelector("#demo-status");
-const focus = document.querySelector("#focus-toggle");
-const mode = document.querySelector("#mode-toggle");
-const preview = document.querySelector("#preview-content");
-const source = document.querySelector("#source-content");
-const outlineButtons = document.querySelectorAll("[data-demo-heading]");
-let showingSource = false;
-function setMode() {
-  preview.hidden = showingSource;
-  source.hidden = !showingSource;
-  mode.setAttribute("aria-pressed", String(showingSource));
-  mode.querySelector(".mode-name").textContent = showingSource
-    ? "Markdown 源码"
-    : "即时预览";
-  mode.querySelector(".switch-hint").textContent = showingSource
-    ? "点击切换预览"
-    : "点击切换源码";
-  status.textContent = showingSource
-    ? "演示已切换为 Markdown 源码。"
-    : "演示已切换为即时预览。";
-}
-mode.addEventListener("click", () => {
-  showingSource = !showingSource;
-  setMode();
+const demoFrame = document.querySelector("#chartelis-demo");
+const resetDemo = document.querySelector("#reset-demo");
+const demoStatus = document.querySelector("#demo-status");
+// The actual editor owns its drafts. Only an explicit reset clears demo state.
+demoFrame.addEventListener("load", () => {
+  resetDemo.disabled = false;
 });
-focus.addEventListener("click", () => {
-  const enabled = focus.getAttribute("aria-pressed") !== "true";
-  if (showingSource) {
-    showingSource = false;
-    setMode();
-  }
-  focus.setAttribute("aria-pressed", String(enabled));
-  focus.textContent = enabled ? "退出专注" : "专注模式";
-  editor.classList.toggle("is-focused", enabled);
-  status.textContent = enabled
-    ? "专注演示已开启，突出当前句子。"
-    : "专注演示已关闭。";
-});
-document.querySelectorAll(".theme-switches button").forEach((button) => {
-  button.addEventListener("click", () => {
-    editor.dataset.theme = button.dataset.theme;
-    document
-      .querySelectorAll(".theme-switches button")
-      .forEach((item) =>
-        item.setAttribute("aria-pressed", String(item === button)),
-      );
-    status.textContent = `演示已切换为${button.textContent.trim()}配色。`;
-  });
-});
-outlineButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    if (showingSource) {
-      showingSource = false;
-      setMode();
-    }
-    outlineButtons.forEach((item) =>
-      item.classList.toggle("selected", item === button),
-    );
-    const heading = document.getElementById(button.dataset.demoHeading);
-    heading.scrollIntoView({
-      behavior: reduced ? "instant" : "smooth",
-      block: "center",
-    });
-    status.textContent = `已定位到${heading.textContent}。`;
-  });
+resetDemo.addEventListener("click", () => {
+  if (
+    !window.confirm(
+      "重置演示会清除浏览器中此演示的草稿和设置，并恢复示例文稿。不会影响电脑上的文件。是否继续？",
+    )
+  )
+    return;
+  demoFrame.contentWindow?.postMessage(
+    { type: "chartelis-demo-reset" },
+    location.origin,
+  );
+  demoStatus.textContent = "已请求重置演示，恢复示例文稿。";
 });
 document.querySelector("#year").textContent = new Date().getFullYear();
