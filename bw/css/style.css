@@ -1289,3 +1289,6 @@ body.has-cursor .t-range { cursor: ew-resize; }
   [data-reveal], [data-scrub-reveal] { visibility: visible; }
 }
 .is-motion-lite .heading-group-warp { filter: none; will-change: auto; }
+
+/* A compact document face for PDF download cards. */
+.t-out-thumb.t-out-pdf { display: grid; place-items: center; aspect-ratio: 3 / 1; font-size: clamp(26px, 5vw, 48px); letter-spacing: -.04em; font-weight: 500; opacity: .65; }
